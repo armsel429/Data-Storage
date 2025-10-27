@@ -1,0 +1,103 @@
+CREATE TABLE hub_customer (
+    hub_customer_id SERIAL PRIMARY KEY,
+    business_key VARCHAR(50) NOT NULL UNIQUE,
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE hub_video (
+    hub_video_id SERIAL PRIMARY KEY,
+    business_key VARCHAR(50) NOT NULL UNIQUE,
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE hub_store (
+    hub_store_id SERIAL PRIMARY KEY,
+    business_key VARCHAR(50) NOT NULL UNIQUE,
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE hub_staff (
+    hub_staff_id SERIAL PRIMARY KEY,
+    business_key VARCHAR(50) NOT NULL UNIQUE,
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+-- Линкс
+CREATE TABLE link_rental (
+    link_rental_id SERIAL PRIMARY KEY,
+    hub_customer_id INT NOT NULL REFERENCES hub_customer(hub_customer_id),
+    hub_video_id INT NOT NULL REFERENCES hub_video(hub_video_id),
+    hub_store_id INT NOT NULL REFERENCES hub_store(hub_store_id),
+    hub_staff_id INT NOT NULL REFERENCES hub_staff(hub_staff_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE link_payment (
+    link_payment_id SERIAL PRIMARY KEY,
+    link_rental_id INT NOT NULL REFERENCES link_rental(link_rental_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL
+);
+
+-- Сателлиты
+CREATE TABLE sat_customer (
+    hub_customer_id INT NOT NULL REFERENCES hub_customer(hub_customer_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    customer_name VARCHAR(100),
+    address TEXT,
+    phone VARCHAR(20),
+    PRIMARY KEY (hub_customer_id, load_date)
+);
+
+CREATE TABLE sat_video (
+    hub_video_id INT NOT NULL REFERENCES hub_video(hub_video_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    title VARCHAR(255),
+    genre VARCHAR(50),
+    release_year INT,
+    PRIMARY KEY (hub_video_id, load_date)
+);
+
+CREATE TABLE sat_store (
+    hub_store_id INT NOT NULL REFERENCES hub_store(hub_store_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    store_address TEXT,
+    store_phone VARCHAR(20),
+    PRIMARY KEY (hub_store_id, load_date)
+);
+
+CREATE TABLE sat_staff (
+    hub_staff_id INT NOT NULL REFERENCES hub_staff(hub_staff_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    staff_name VARCHAR(100),
+    position VARCHAR(50),
+    PRIMARY KEY (hub_staff_id, load_date)
+);
+
+CREATE TABLE sat_rental (
+    link_rental_id INT NOT NULL REFERENCES link_rental(link_rental_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    rental_date TIMESTAMP,
+    return_date TIMESTAMP,
+    PRIMARY KEY (link_rental_id, load_date)
+);
+
+CREATE TABLE sat_payment (
+    link_payment_id INT NOT NULL REFERENCES link_payment(link_payment_id),
+    load_date TIMESTAMP NOT NULL,
+    record_source VARCHAR(50) NOT NULL,
+    amount DECIMAL(10,2),
+    payment_date TIMESTAMP,
+    payment_method VARCHAR(50),
+    PRIMARY KEY (link_payment_id, load_date)
+);
